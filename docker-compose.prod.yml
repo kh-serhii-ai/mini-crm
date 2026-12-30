@@ -1,0 +1,15 @@
+name: mini-crm
+# Оверлей для викладки на lily-sport-os.com.ua поруч з ClubApp:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build app
+# Проксі вже є (nginx з проєкту lily-sportos) — під'єднуємо контейнер до його мережі
+# замість відкриття власного порту/Caddy; nginx звертається по імені "mini-crm-app".
+services:
+  app:
+    container_name: mini-crm-app
+    ports: !reset []
+    networks:
+      - lily-sportos_default
+
+networks:
+  lily-sportos_default:
+    external: true

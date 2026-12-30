@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Клієнт{% endblock %}
+{% block main %}
+<h1 class="title">{{ "Змінити клієнта" if client else "Новий клієнт" }}</h1>
+<form class="form card" method="post">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label>Назва або ім'я<input name="name" value="{{ values.name or '' }}" maxlength="120" required></label>
+  <label>Телефон<input name="phone" type="tel" value="{{ values.phone or '' }}" maxlength="40"></label>
+  {% if user.role == "owner" %}
+  <label>Менеджер<select name="manager_id" required>
+    <option value="">Оберіть</option>
+    {% for x in managers %}<option value="{{ x.id }}" {% if x.id|string == values.manager_id|string %}selected{% endif %}>{{ x.name }}</option>{% endfor %}
+  </select></label>
+  {% endif %}
+  <div class="actions"><button class="primary">Зберегти клієнта</button><a class="button" href="{{ '/clients/%d'|format(client.id) if client else '/clients' }}">Скасувати</a></div>
+</form>
+{% endblock %}

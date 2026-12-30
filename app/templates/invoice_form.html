@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Рахунок{% endblock %}
+{% block main %}
+<h1 class="title">{{ "Змінити рахунок № %d"|format(invoice.id) if invoice else "Новий рахунок" }}</h1>
+<p class="mute under">{{ client.name }}</p>
+<form class="form card" method="post">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label>Сума, ₴<input name="amount" inputmode="decimal" autocomplete="off" value="{{ values.amount or '' }}" required></label>
+  <label>За що<input name="description" value="{{ values.description or '' }}" maxlength="200"></label>
+  <div class="two">
+    <label>Виставлено<input name="issued_on" type="date" value="{{ values.issued_on }}" required></label>
+    <label>Оплатити до<input name="due_on" type="date" value="{{ values.due_on }}" required></label>
+  </div>
+  <div class="actions"><button class="primary">Зберегти рахунок</button><a class="button" href="{{ '/invoices/%d'|format(invoice.id) if invoice else '/clients/%d'|format(client.id) }}">Скасувати</a></div>
+</form>
+{% endblock %}

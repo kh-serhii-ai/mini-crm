@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Рахунки{% endblock %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<div class="head"><h1>Рахунки</h1><a class="button primary" href="/clients?for=invoice">{{ icon("plus") }}Новий рахунок</a></div>
+{% if rows %}<ul class="list">{% for inv in rows %}{{ m.invoice_card(inv, true, user.role == "owner") }}{% endfor %}</ul>
+{% else %}<div class="card empty"><p>Рахунків ще немає. Оберіть клієнта і виставте перший.</p><a class="button" href="/clients">До клієнтів</a></div>{% endif %}
+{% endblock %}

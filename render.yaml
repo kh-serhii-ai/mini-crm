@@ -1,0 +1,17 @@
+# Опис сервісу для Render: New > Blueprint > обрати репозиторій
+services:
+  - type: web
+    name: mini-crm-oplat
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: DEMO_TOOLS
+        value: "1"

@@ -1,0 +1,29 @@
+name: mini-crm
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      COOKIE_SECURE: "1"
+      TRUST_PROXY: "1"
+      DEMO_TOOLS: "1"  # "0" прибирає кнопки «Повернути тестові дані» та «Очистити все»
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    # щоб демо не заважало сусіднім сервісам на сервері
+    mem_limit: 512m
+    cpus: 1.0
+    volumes: ["data:/data"]
+    # порт відкритий лише для самого сервера, назовні сайт віддає HTTPS-проксі
+    ports: ["127.0.0.1:${APP_PORT:-8010}:8000"]
+
+  # вмикається лише якщо на сервері ще немає свого проксі: --profile caddy
+  caddy:
+    image: caddy:2
+    profiles: ["caddy"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+volumes:
+  data:
+  caddy:

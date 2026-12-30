@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Рахунок № {{ inv.id }}{% endblock %}
+{% import "macros.html" as m with context %}
+{% set late = overdue_days(inv.due_on, inv.remaining) %}
+{% block main %}
+<a class="back" href="/invoices">{{ icon("back") }}Рахунки</a>
+<div class="head"><h1>Рахунок № {{ inv.id }}</h1>{% if not inv.refunded %}<a class="round" href="/invoices/{{ inv.id }}/edit" aria-label="Змінити рахунок" title="Змінити рахунок">{{ icon("edit") }}</a>{% endif %}</div>
+
+<section class="hero balance">
+  <p class="line">{{ m.status(inv.status) }}{% if late %}<span class="pill late">{{ late }} {{ late|days }} прострочки</span>{% endif %}</p>
+  <p>Залишок</p>
+  <p class="big">{{ inv.remaining|money }}</p>
+  {{ m.bar(inv) }}
+  <p class="line"><span>{{ "Було сплачено" if inv.refunded else "Сплачено" }}<b>{{ inv.paid|money }}</b></span><span>Сума рахунку<b>{{ inv.amount|money }}</b></span></p>
+</section>
+
+<a class="card item mid" href="/clients/{{ inv.client_id }}">{{ m.ava(inv.client_id, inv.client_name) }}<span class="grow"><b class="name">{{ inv.client_name }}</b><span class="mute">{{ inv.description or "Без опису" }}</span></span></a>
+
+{% if inv.remaining %}
+<form class="form card pay" method="post" action="/invoices/{{ inv.id }}/payments">
+  <h2>Внести оплату</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="form_key" value="{{ form_key }}">
+  <div class="two">
+    <label>Сума, ₴<input name="amount" inputmode="decimal" autocomplete="off" value="{{ values.amount or '' }}" required></label>
+    <label>Дата<input name="paid_on" type="date" min="{{ inv.issued_on }}" max="{{ today }}" value="{{ values.paid_on }}" required></label>
+  </div>
+  <button class="primary">Внести оплату</button>
+</form>
+{% endif %}
+
+<section class="card">
+  <h2>Історія оплат</h2>
+  {% if payments %}<ul class="rows">{% for p in payments %}
+  <li><span class="ava t0">{{ icon("check") }}</span><span class="grow"><b>{{ p.amount|money }}</b><span class="mute">{{ p.author }}</span></span><span class="mute">{{ p.paid_on|date }}</span>
+    {% if not inv.refunded %}<form method="post" action="/invoices/{{ inv.id }}/payments/{{ p.id }}/delete" data-confirm="Видалити оплату {{ p.amount|money }} від {{ p.paid_on|date }}?"><button class="round" aria-label="Видалити оплату {{ p.amount|money }}" title="Видалити оплату">{{ icon("trash") }}</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="mute">Оплат ще не було.</p>{% endif %}
+</section>
+
+<dl class="card facts">
+  <div><dt>Менеджер</dt><dd>{{ inv.manager_name }}</dd></div>
+  <div><dt>Виставлено</dt><dd>{{ inv.issued_on|date }}</dd></div>
+  <div><dt>Оплатити до</dt><dd>{{ inv.due_on|date }}</dd></div>
+  {% if inv.client_phone %}<div><dt>Телефон</dt><dd><a href="tel:{{ inv.client_phone|replace(' ', '') }}">{{ inv.client_phone }}</a></dd></div>{% endif %}
+</dl>
+
+{% if inv.status in ("issued", "waiting") %}
+{% set other = "waiting" if inv.status == "issued" else "issued" %}
+<form method="post" action="/invoices/{{ inv.id }}/status"><button class="wide" name="status" value="{{ other }}">Змінити статус на «{{ STATUSES[other] }}»</button></form>
+{% endif %}
+{% if user.role == "owner" and inv.refunded %}
+<form method="post" action="/invoices/{{ inv.id }}/refund"><input type="hidden" name="on" value="0"><button class="wide">Скасувати повернення</button></form>
+{% elif user.role == "owner" and inv.paid %}
+<form method="post" action="/invoices/{{ inv.id }}/refund" data-confirm="Повернути клієнту {{ inv.paid|money }} і закрити рахунок?"><input type="hidden" name="on" value="1"><button class="wide danger">Оформити повернення</button></form>
+{% endif %}
+{% endblock %}

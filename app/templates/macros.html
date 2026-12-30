@@ -1,0 +1,20 @@
+{% macro bar(inv) %}
+{% set pct = (inv.paid * 100 / inv.amount) | round(1) %}
+<span class="bar{% if inv.status == 'refund' %} off{% endif %}" role="img" aria-label="Сплачено {{ inv.paid|money }} з {{ inv.amount|money }}"><i style="width:{{ pct }}%"></i></span>
+{% endmacro %}
+
+{% macro ava(id, name) %}<span class="ava t{{ id % 4 }}" aria-hidden="true">{{ name|initials }}</span>{% endmacro %}
+
+{% macro status(s) %}<span class="pill {{ s }}">{{ STATUSES[s] }}</span>{% endmacro %}
+
+{% macro invoice_card(inv, show_client=true, show_manager=false) %}
+<li><a class="card item" href="/invoices/{{ inv.id }}">
+  {% if show_client %}{{ ava(inv.client_id, inv.client_name) }}{% endif %}
+  <span class="grow">
+    <span class="line"><b class="name">{{ inv.client_name if show_client else (inv.description or "Рахунок № %d"|format(inv.id)) }}</b><b class="sum">{{ inv.amount|money }}</b></span>
+    <span class="line">{{ status(inv.status) }}</span>
+    {% if inv.status == "partial" %}{{ bar(inv) }}<span class="mute">Залишок {{ inv.remaining|money }}</span>{% endif %}
+    <span class="mute">№ {{ inv.id }}, до {{ inv.due_on|date }}{% if show_manager %}, {{ inv.manager_name }}{% endif %}</span>
+  </span>
+</a></li>
+{% endmacro %}

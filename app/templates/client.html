@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }}{% endblock %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<a class="back" href="/clients">{{ icon("back") }}Клієнти</a>
+<section class="card person">
+  {{ m.ava(client.id, client.name) }}
+  <div class="grow"><h1>{{ client.name }}</h1><p class="mute">Менеджер {{ manager }}</p></div>
+  <a class="round" href="/clients/{{ client.id }}/edit" aria-label="Змінити клієнта" title="Змінити клієнта">{{ icon("edit") }}</a>
+  {% if client.phone %}<a class="button wide" href="tel:{{ client.phone|replace(' ', '') }}">{{ icon("phone") }}{{ client.phone }}</a>{% endif %}
+</section>
+<div class="head sub"><h2>Рахунки</h2><a class="button primary" href="/clients/{{ client.id }}/invoices/new">{{ icon("plus") }}Виставити рахунок</a></div>
+{% if rows %}<ul class="list">{% for inv in rows %}{{ m.invoice_card(inv, false) }}{% endfor %}</ul>
+{% else %}<div class="card empty"><p>Цьому клієнту ще нічого не виставляли.</p></div>{% endif %}
+{% endblock %}

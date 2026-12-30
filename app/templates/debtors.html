@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Хто не оплатив{% endblock %}
+{% import "macros.html" as m with context %}
+{% macro debtor(inv, late) %}
+<li><a class="card item" href="/invoices/{{ inv.id }}">
+  {{ m.ava(inv.client_id, inv.client_name) }}
+  <span class="grow">
+    <span class="line"><b class="name">{{ inv.client_name }}</b><b class="sum">{{ inv.remaining|money }}</b></span>
+    <span class="line"><span class="pill {{ 'late' if late else 'issued' }}">{% if late %}{{ late }} {{ late|days }} прострочки{% else %}0 днів прострочки{% endif %}</span></span>
+    {% if inv.paid %}{{ m.bar(inv) }}{% endif %}
+    <span class="mute">{% if inv.paid %}Сплачено {{ inv.paid|money }} з {{ inv.amount|money }}{% else %}Оплат ще не було{% endif %}</span>
+    <span class="mute">До {{ inv.due_on|date }}{% if user.role == "owner" %}, {{ inv.manager_name }}{% endif %}</span>
+  </span>
+</a></li>
+{% endmacro %}
+{% block main %}
+<h1 class="title">Хто не оплатив</h1>
+<section class="hero">
+  <p>Разом винні</p>
+  <p class="big">{{ total|money }}</p>
+  {% if total %}<span class="split" aria-hidden="true"><i style="width:{{ (late_total * 100 / total)|round(1) }}%"></i></span>
+  <p class="line"><span><i class="dot hot"></i>Прострочено<b>{{ late_total|money }}</b></span><span><i class="dot"></i>Строк не минув<b>{{ (total - late_total)|money }}</b></span></p>{% endif %}
+</section>
+{% if user.role == "owner" %}
+<nav class="filter" aria-label="Фільтр за менеджером">
+  <a href="/" {% if not selected %}aria-current="true"{% endif %}>Усі</a>
+  {% for x in managers %}<a href="/?manager={{ x.id }}" {% if selected == x.id %}aria-current="true"{% endif %}>{{ x.name }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% if overdue %}<h2>Прострочено<span class="count">{{ overdue|length }}</span></h2><ul class="list">{% for inv in overdue %}{{ debtor(inv, overdue_days(inv.due_on, inv.remaining)) }}{% endfor %}</ul>{% endif %}
+{% if upcoming %}<h2>Строк ще не минув<span class="count">{{ upcoming|length }}</span></h2><ul class="list">{% for inv in upcoming %}{{ debtor(inv, 0) }}{% endfor %}</ul>{% endif %}
+{% if not overdue and not upcoming %}<div class="card empty"><p>{{ "У цього менеджера боржників немає." if selected else "Боржників немає." }}</p></div>{% endif %}
+{% if demo_tools %}
+<details class="card demo"><summary>Тестові дані</summary>
+  <p class="mute">Для перевірки завдання. Діє на всіх менеджерів, скасувати не можна.</p>
+  <form method="post" action="/demo" data-confirm="Замінити все на початкові тестові дані?"><button class="wide" name="action" value="restore">Повернути тестові дані</button></form>
+  <form method="post" action="/demo" data-confirm="Видалити всіх клієнтів, рахунки та оплати?"><button class="wide danger" name="action" value="clear">Очистити все</button></form>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Клієнти{% endblock %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<div class="head"><h1>{{ "Кому рахунок?" if picking else "Клієнти" }}</h1><a class="button primary" href="/clients/new">{{ icon("plus") }}Додати клієнта</a></div>
+{% if rows %}<ul class="list">{% for c in rows %}
+<li><a class="card item mid" href="/clients/{{ c.id }}{% if picking %}/invoices/new{% endif %}">
+  {{ m.ava(c.id, c.name) }}
+  <span class="grow">
+    <span class="line"><b class="name">{{ c.name }}</b>{% if c.debt %}<b class="sum">{{ c.debt|money }}</b>{% endif %}</span>
+    <span class="line mute"><span>Рахунків: {{ c.invoice_count }}{% if user.role == "owner" %}, {{ c.manager_name }}{% endif %}</span><span>{{ "винен" if c.debt else "боргу немає" }}</span></span>
+  </span>
+</a></li>{% endfor %}</ul>
+{% else %}<div class="card empty"><p>Клієнтів ще немає. Додайте першого, щоб виставити рахунок.</p></div>{% endif %}
+{% endblock %}
